@@ -44,7 +44,7 @@ static ModemStatus   lastModem{};
 // ---------------------------------------------------------------------------
 static void initHardware();
 static void captureRecord();
-static void serviceUplink();
+static bool serviceUplink();
 
 // ---------------------------------------------------------------------------
 
@@ -62,12 +62,10 @@ void setup() {
     // consume the entire watchdog budget before loop() ever runs.
     initHardware();
 
-    esp_task_wdt_config_t wdt_cfg = {
-        .timeout_ms    = WATCHDOG_TIMEOUT_MS,
-        .idle_core_mask = 0,
-        .trigger_panic  = true,
-    };
-    esp_task_wdt_reconfigure(&wdt_cfg);
+    // arduino-esp32 v2.x / ESP-IDF 4.x compatible WDT API.
+    // If upgrading to arduino-esp32 v3.x, replace with esp_task_wdt_reconfigure()
+    // taking an esp_task_wdt_config_t struct.
+    esp_task_wdt_init(WATCHDOG_TIMEOUT_MS / 1000, /*panic=*/true);
     esp_task_wdt_add(nullptr);
 }
 
