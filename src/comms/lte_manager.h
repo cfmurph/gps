@@ -2,9 +2,10 @@
 
 #include <Arduino.h>
 
-// TinyGSM — include before the modem-specific define is evaluated
-#define TINY_GSM_MODEM_SIM7600
-#define TINY_GSM_USE_SSL        // Enable SSL support in TinyGSM
+// TINY_GSM_MODEM_SIM7600 is defined globally via platformio.ini build_flags
+// so every translation unit sees the same modem type before TinyGSM headers
+// are evaluated — defining it here only would break files that include this
+// header after TinyGsmClient.h is already included.
 #include <TinyGsmClient.h>
 #include <ArduinoHttpClient.h>
 
@@ -59,8 +60,11 @@ public:
     void shutdown();
 
 private:
-    TinyGsm            _modem;
-    TinyGsmClientSecure _gsmClient;  // SSL/TLS — certificate verified by modem stack
+    TinyGsm       _modem;
+    // TinyGsmClientSecure is not available for SIM7600 in TinyGSM v0.11.x;
+    // SIM7600 SSL is configured via AT+CSSL / AT+CSSLCFG commands inside
+    // _connectBearer() so the modem stack handles TLS internally.
+    TinyGsmClient _gsmClient;
 
     bool _powerOn();
     bool _connectBearer();

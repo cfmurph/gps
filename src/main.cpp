@@ -44,7 +44,7 @@ static ModemStatus   lastModem{};
 // ---------------------------------------------------------------------------
 static void initHardware();
 static void captureRecord();
-static void serviceUplink();
+static bool serviceUplink();
 
 // ---------------------------------------------------------------------------
 
@@ -62,12 +62,10 @@ void setup() {
     // consume the entire watchdog budget before loop() ever runs.
     initHardware();
 
-    esp_task_wdt_config_t wdt_cfg = {
-        .timeout_ms    = WATCHDOG_TIMEOUT_MS,
-        .idle_core_mask = 0,
-        .trigger_panic  = true,
-    };
-    esp_task_wdt_reconfigure(&wdt_cfg);
+    // arduino-esp32 v2.x / ESP-IDF 4.x compatible WDT API.
+    // If upgrading to arduino-esp32 v3.x, replace with esp_task_wdt_reconfigure()
+    // taking an esp_task_wdt_config_t struct.
+    esp_task_wdt_init(WATCHDOG_TIMEOUT_MS / 1000, /*panic=*/true);
     esp_task_wdt_add(nullptr);
 }
 
@@ -100,14 +98,19 @@ void loop() {
             gps.poll();
             captureRecord();
         } else {
+            // Record the window start BEFORE acquireFix so elapsed time is
+            // measured from the correct reference point.
+            const uint32_t windowStart = millis();
+            lastCaptureMs = windowStart;
+
             const uint32_t windowMs = psm.gpsFixWindowMs();
             bool gotFix = gps.acquireFix(windowMs);
             if (gotFix) captureRecord();
 
-            // Light-sleep for the remaining interval
-            const uint32_t elapsed = static_cast<uint32_t>(millis() - lastCaptureMs);
-            if (captureInterval > elapsed) {
-                psm.doLightSleep(captureInterval - elapsed);
+            // Sleep for the time remaining in the capture interval.
+            const uint32_t acquireTime = static_cast<uint32_t>(millis() - windowStart);
+            if (captureInterval > acquireTime) {
+                psm.doLightSleep(captureInterval - acquireTime);
             }
         }
         lastCaptureMs = millis();
@@ -143,7 +146,9 @@ void loop() {
     //    (~10 ms yield) would pin ~66% of loop time in I2C transfers.
     // -----------------------------------------------------------------------
     if (psm.isDisplaySuppressed()) {
-        display.sleep();
+        // Only call sleep() on the transition, not every loop iteration, to
+        // avoid flooding the I2C bus with repeated setPowerSave(1) commands.
+        if (!display.isSleeping()) display.sleep();
     } else if (static_cast<uint32_t>(now - lastDisplayMs) >= DISPLAY_REFRESH_INTERVAL_MS) {
         display.updateBattery(lastBatt);
         display.updateModem(lastModem);
