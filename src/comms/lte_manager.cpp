@@ -182,6 +182,14 @@ bool LteManager::_connectBearer() {
     }
     Serial.printf("[LTE] Bearer connected. IP: %s\n",
                   _modem.localIP().toString().c_str());
+
+    // Configure modem-side SSL (TLS 1.2) so HTTPS POSTs are encrypted.
+    // TinyGsmClientSecure is not available for SIM7600 in TinyGSM v0.11.x;
+    // instead the SIM7600 modem handles TLS natively via these AT commands.
+    _modem.sendAT(GF("+CSSL=1"));       // Enable SSL context 1
+    _modem.sendAT(GF("+CSSLCFG=\"sslversion\",1,4"));  // TLS 1.2
+    _modem.sendAT(GF("+CSSLCFG=\"ignorertctime\",1,1")); // Allow if RTC unsynced
+
     return true;
 }
 

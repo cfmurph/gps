@@ -60,8 +60,11 @@ public:
     void shutdown();
 
 private:
-    TinyGsm            _modem;
-    TinyGsmClientSecure _gsmClient;  // SSL/TLS — certificate verified by modem stack
+    TinyGsm       _modem;
+    // TinyGsmClientSecure is not available for SIM7600 in TinyGSM v0.11.x;
+    // SIM7600 SSL is configured via AT+CSSL / AT+CSSLCFG commands inside
+    // _connectBearer() so the modem stack handles TLS internally.
+    TinyGsmClient _gsmClient;
 
     bool _powerOn();
     bool _connectBearer();

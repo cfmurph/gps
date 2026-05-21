@@ -4,7 +4,9 @@
 
 // CsvWriter and its dependency (types.h) use only standard C headers —
 // safe to compile and test on the native host without Arduino.
-#include "../../src/utils/csv_writer.h"
+// Include the implementation directly: PlatformIO native tests do not
+// automatically link files from src/, so we pull in the .cpp explicitly.
+#include "../../src/utils/csv_writer.cpp"
 
 // ---------------------------------------------------------------------------
 // Helpers
