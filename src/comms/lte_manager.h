@@ -2,9 +2,10 @@
 
 #include <Arduino.h>
 
-// TinyGSM — include before the modem-specific define is evaluated
-#define TINY_GSM_MODEM_SIM7600
-#define TINY_GSM_USE_SSL        // Enable SSL support in TinyGSM
+// TINY_GSM_MODEM_SIM7600 is defined globally via platformio.ini build_flags
+// so every translation unit sees the same modem type before TinyGSM headers
+// are evaluated — defining it here only would break files that include this
+// header after TinyGsmClient.h is already included.
 #include <TinyGsmClient.h>
 #include <ArduinoHttpClient.h>
 
