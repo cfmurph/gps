@@ -32,9 +32,6 @@ public:
      */
     void refresh();
 
-    /** Immediately jump to a specific page. */
-    void setPage(DisplayPage page);
-
     /** Dim or turn off the display to save power. */
     void sleep();
     void wake();

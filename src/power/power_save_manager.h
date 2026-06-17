@@ -17,20 +17,9 @@
 //   SAVING  ──(batt > SAVING_THRESHOLD + HYSTERESIS)──► NORMAL
 //   CRITICAL──(batt > CRITICAL_THRESHOLD + HYSTERESIS)──► SAVING
 //
-// Main loop usage pattern:
-//
-//   psm.evaluate(battStatus, lastRecord);     // update state
-//
-//   if (psm.shouldCaptureNow()) {
-//       gps.acquireFix(psm.gpsFixWindowMs()); // duty-cycled GPS window
-//   }
-//   if (psm.shouldUploadNow(queue.size())) {
-//       retry.tick();
-//       if (psm.mode() != PowerMode::NORMAL) lte.disconnectBearer();
-//   }
-//   if (psm.lightSleepDueMs() > 0) {
-//       psm.doLightSleep();
-//   }
+// The main loop calls evaluate() once per capture cycle, then reads
+// gpsIntervalMs() / gpsFixWindowMs() / shouldUploadNow() / isDisplaySuppressed()
+// and calls doLightSleep() for the remainder of the capture interval.
 // ---------------------------------------------------------------------------
 class PowerSaveManager {
 public:

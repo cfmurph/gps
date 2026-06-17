@@ -7,7 +7,6 @@
 // are evaluated — defining it here only would break files that include this
 // header after TinyGsmClient.h is already included.
 #include <TinyGsmClient.h>
-#include <ArduinoHttpClient.h>
 
 #include "../../include/types.h"
 
@@ -56,9 +55,6 @@ public:
      */
     void disconnectBearer();
 
-    /** Gracefully detach from bearer and power down the modem. */
-    void shutdown();
-
 private:
     TinyGsm       _modem;
     // TinyGsmClientSecure is not available for SIM7600 in TinyGSM v0.11.x;
@@ -68,5 +64,4 @@ private:
 
     bool _powerOn();
     bool _connectBearer();
-    void _powerOff();
 };

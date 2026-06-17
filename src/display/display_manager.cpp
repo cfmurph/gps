@@ -1,6 +1,5 @@
 #include "display_manager.h"
 #include "../../include/config.h"
-#include "../../include/pins.h"
 
 // ---------------------------------------------------------------------------
 
@@ -42,13 +41,6 @@ void DisplayManager::refresh() {
         default:                    _drawStatus();   break;
     }
     _u8g2.sendBuffer();
-}
-
-// ---------------------------------------------------------------------------
-
-void DisplayManager::setPage(DisplayPage page) {
-    _currentPage    = page;
-    _lastPageSwitch = millis();
 }
 
 // ---------------------------------------------------------------------------

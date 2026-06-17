@@ -1,6 +1,7 @@
 #include "lte_manager.h"
 #include "../../include/config.h"
 #include "../../include/pins.h"
+#include <ArduinoHttpClient.h>
 #include <ArduinoJson.h>
 #include <esp_task_wdt.h>
 
@@ -136,7 +137,6 @@ void LteManager::fillStatus(ModemStatus& out, uint8_t pendingRecords) {
     //   CSQ 31 → -51 dBm (max)
     //   CSQ 99 → unknown
     const int csq = _modem.getSignalQuality();
-    out.csq = static_cast<uint8_t>(csq);
     if (csq >= 0 && csq <= 31) {
         out.rssi_dbm = static_cast<int8_t>(-113 + csq * 2);
     } else {
@@ -149,15 +149,6 @@ void LteManager::fillStatus(ModemStatus& out, uint8_t pendingRecords) {
 void LteManager::disconnectBearer() {
     Serial.println(F("[LTE] Dropping GPRS bearer (power save)"));
     _modem.gprsDisconnect();
-}
-
-// ---------------------------------------------------------------------------
-
-void LteManager::shutdown() {
-    Serial.println(F("[LTE] Shutting down modem"));
-    _modem.gprsDisconnect();
-    _modem.radioOff();
-    _powerOff();
 }
 
 // ---------------------------------------------------------------------------
@@ -191,12 +182,4 @@ bool LteManager::_connectBearer() {
     _modem.sendAT(GF("+CSSLCFG=\"ignorertctime\",1,1")); // Allow if RTC unsynced
 
     return true;
-}
-
-// ---------------------------------------------------------------------------
-
-void LteManager::_powerOff() {
-    digitalWrite(PIN_LTE_PWR, HIGH);
-    delay(600);
-    digitalWrite(PIN_LTE_PWR, LOW);
 }

@@ -20,7 +20,6 @@ void BatteryManager::begin() {
     // Configure ADC1 on ESP32: 11 dB attenuation gives ~0–3.9 V full-scale
     analogSetAttenuation(ADC_11db);
     pinMode(PIN_CHRG_STAT, INPUT);
-    pinMode(PIN_VBUS_DET,  INPUT);
 
     // Seed the filter with the actual reading to avoid a slow startup ramp
     _filteredVoltage = _readVoltage();
@@ -47,7 +46,6 @@ BatteryStatus BatteryManager::sample() {
     _status.voltage_v = _filteredVoltage;
     _status.percent   = _voltageToPct(_filteredVoltage);
     _status.charging  = (digitalRead(PIN_CHRG_STAT) == LOW);   // TP4056 CHRG = active-low
-    _status.low       = (_status.percent < LOW_BATTERY_THRESHOLD);
 
     return _status;
 }

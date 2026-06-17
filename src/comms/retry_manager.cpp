@@ -49,13 +49,6 @@ bool RetryManager::tick() {
 
 // ---------------------------------------------------------------------------
 
-bool RetryManager::isBackingOff() const {
-    if (_nextAttemptMs == 0) return false;
-    return static_cast<uint32_t>(millis() - _nextAttemptMs) > 0x7FFFFFFFUL;
-}
-
-// ---------------------------------------------------------------------------
-
 uint32_t RetryManager::_backoffDelay() const {
     // delay = base * 2^failStreak, capped at max
     uint32_t delay = RETRY_BASE_DELAY_MS;
