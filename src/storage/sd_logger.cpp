@@ -79,20 +79,6 @@ void SdLogger::flush() {
 
 // ---------------------------------------------------------------------------
 
-void SdLogger::close() {
-    if (_file) {
-        _file.flush();
-        _file.close();
-    }
-}
-
-// ---------------------------------------------------------------------------
-
-uint64_t SdLogger::usedBytes()  const { return _available ? SD.usedBytes()  : 0; }
-uint64_t SdLogger::totalBytes() const { return _available ? SD.totalBytes() : 0; }
-
-// ---------------------------------------------------------------------------
-
 void SdLogger::_buildPath(uint32_t epoch, char* out, size_t len) {
     struct tm t{};
     time_t e = static_cast<time_t>(epoch);

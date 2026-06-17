@@ -18,7 +18,6 @@ constexpr uint32_t LTE_BAUD          = 115200;
 // ---------------------------------------------------------------------------
 // GPS
 // ---------------------------------------------------------------------------
-constexpr uint32_t GPS_FIX_TIMEOUT_MS       = 60000;  ///< Max wait for first fix
 constexpr uint32_t GPS_RECORD_INTERVAL_MS   = 5000;   ///< How often to capture a fix
 constexpr uint8_t  GPS_MIN_SATELLITES       = 4;      ///< Minimum sats for valid fix
 constexpr float    GPS_MAX_HDOP             = 3.0f;   ///< Discard fixes worse than this
@@ -43,9 +42,6 @@ constexpr char     SD_LOG_DIR[]           = "/logs";
 // ---------------------------------------------------------------------------
 constexpr float   BATT_DIVIDER_RATIO     = 2.0f;   ///< R1=R2=100 kΩ — adjust if different
 constexpr float   BATT_ADC_REF_V         = 3.3f;
-constexpr float   BATT_FULL_V            = 4.2f;
-constexpr float   BATT_EMPTY_V           = 3.0f;
-constexpr uint8_t LOW_BATTERY_THRESHOLD  = 15;     ///< % below which LOW flag is set
 constexpr float   BATT_IIR_ALPHA         = 0.1f;   ///< Low-pass filter coefficient
 
 // ---------------------------------------------------------------------------
@@ -107,7 +103,7 @@ constexpr uint32_t BATTERY_SAMPLE_INTERVAL_MS   = 500;   // 2 Hz
 // Battery % thresholds at which the mode transitions downward.
 // Hysteresis of PS_HYSTERESIS_PCT prevents rapid toggling near a boundary.
 constexpr uint8_t  PS_SAVING_THRESHOLD_PCT   = 30;  ///< NORMAL  → SAVING
-constexpr uint8_t  PS_CRITICAL_THRESHOLD_PCT = 15;  ///< SAVING  → CRITICAL  (= LOW_BATTERY_THRESHOLD)
+constexpr uint8_t  PS_CRITICAL_THRESHOLD_PCT = 15;  ///< SAVING  → CRITICAL
 constexpr uint8_t  PS_HYSTERESIS_PCT         = 3;   ///< extra % required to step back up
 
 // GPS duty-cycling: module is powered off between fix windows to save ~20 mA.

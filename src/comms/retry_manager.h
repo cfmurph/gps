@@ -31,12 +31,6 @@ public:
      */
     bool tick();
 
-    /** Current number of consecutive failures (reset on success). */
-    uint8_t failStreak() const { return _failStreak; }
-
-    /** True when the manager is in backoff and not yet ready to retry. */
-    bool isBackingOff() const;
-
 private:
     LteManager&  _lte;
     QueueManager& _queue;

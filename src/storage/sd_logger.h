@@ -24,9 +24,6 @@ public:
      */
     bool begin();
 
-    /** True if the card was mounted successfully and is still usable. */
-    bool isAvailable() const { return _available; }
-
     /**
      * Write one GPS record as a CSV row.
      * Opens/rotates the file as needed.
@@ -34,20 +31,8 @@ public:
      */
     bool log(const GPSRecord& rec);
 
-    /**
-     * Force a flush of the write buffer to the card.
-     * Called on a timer and on clean shutdown.
-     */
+    /** Force a flush of the write buffer to the card (called on a timer). */
     void flush();
-
-    /** Close the current log file cleanly. */
-    void close();
-
-    /** Bytes used on the card (approximate, from FAT cluster count). */
-    uint64_t usedBytes() const;
-
-    /** Total card capacity in bytes. */
-    uint64_t totalBytes() const;
 
 private:
     File     _file;

@@ -33,9 +33,6 @@ public:
      */
     const GPSRecord& latestRecord() const { return _record; }
 
-    /** Milliseconds since the last valid fix was captured (for staleness checks). */
-    uint32_t msSinceLastFix() const;
-
     /**
      * Power-save duty-cycle helper.
      *
@@ -50,14 +47,10 @@ public:
      */
     bool acquireFix(uint32_t timeoutMs);
 
-    /** Power-cycle the GPS module (useful after extended signal loss). */
-    void reset();
-
 private:
     TinyGPSPlus _gps;
     GPSRecord   _record{};
     bool        _hasFix        = false;
-    uint32_t    _lastFixMs     = 0;
     uint32_t    _lastPollMs    = 0;
 
     /** Populate _record from the current TinyGPS+ objects. */

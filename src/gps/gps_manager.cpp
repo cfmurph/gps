@@ -41,9 +41,8 @@ bool GpsManager::poll() {
             // TinyGPS+ has finished parsing a full NMEA sentence
             if (_gps.location.isUpdated() && _gps.date.isValid() && _gps.time.isValid()) {
                 if (_buildRecord()) {
-                    _hasFix    = true;
-                    _lastFixMs = millis();
-                    gotNewFix  = true;
+                    _hasFix   = true;
+                    gotNewFix = true;
                 }
             }
         }
@@ -57,13 +56,6 @@ bool GpsManager::poll() {
     _lastPollMs = millis();
 
     return gotNewFix;
-}
-
-// ---------------------------------------------------------------------------
-
-uint32_t GpsManager::msSinceLastFix() const {
-    if (_lastFixMs == 0) return UINT32_MAX;
-    return millis() - _lastFixMs;
 }
 
 // ---------------------------------------------------------------------------
@@ -89,9 +81,8 @@ bool GpsManager::acquireFix(uint32_t timeoutMs) {
                         && _gps.date.isValid()
                         && _gps.time.isValid()) {
                     if (_buildRecord()) {
-                        _hasFix    = true;
-                        _lastFixMs = millis();
-                        gotFix     = true;
+                        _hasFix = true;
+                        gotFix  = true;
                     }
                 }
             }
@@ -105,18 +96,6 @@ bool GpsManager::acquireFix(uint32_t timeoutMs) {
 
     Serial.printf("[GPS] Duty-cycle complete: %s\n", gotFix ? "fix" : "no fix");
     return gotFix;
-}
-
-// ---------------------------------------------------------------------------
-
-void GpsManager::reset() {
-    Serial.println(F("[GPS] Power-cycling module"));
-    digitalWrite(PIN_GPS_EN, LOW);
-    delay(500);
-    digitalWrite(PIN_GPS_EN, HIGH);
-    _hasFix = false;
-    _record = GPSRecord{};
-    _lastFixMs = 0;
 }
 
 // ---------------------------------------------------------------------------
